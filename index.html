@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mishri & Pranay's Kitchen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  --bg:        #FDF6EE;
+  --bg2:       #F9EFE3;
+  --surface:   #FFFCF8;
+  --ink:       #2C1A0E;
+  --ink2:      #5C3D22;
+  --ink3:      #9C7A5A;
+  --ink4:      #C4A882;
+  --border:    #E8D5BC;
+  --border2:   #D9C4A8;
+
+  /* Meal colours — all warm */
+  --c-breakfast:  #C0501E;  --bg-breakfast:  #FDF0E8;  --mid-breakfast:  #F5C4A0;
+  --c-bspecial:   #B5780A;  --bg-bspecial:   #FDF5E0;  --mid-bspecial:   #F5D990;
+  --c-protein:    #8B3A2A;  --bg-protein:    #FAEAE6;  --mid-protein:    #E8AA9A;
+  --c-veggie:     #5A7A1A;  --bg-veggie:     #F2F7E6;  --mid-veggie:     #C8DC96;
+  --c-whole:      #7A4E18;  --bg-whole:      #F7EDE0;  --mid-whole:      #DDB882;
+  --c-salad:      #2E6B50;  --bg-salad:      #E6F2EC;  --mid-salad:      #96CAB0;
+  --c-dinner:     #5A3880;  --bg-dinner:     #EFE8F8;  --mid-dinner:     #C0A0E0;
+  --c-snacks:     #9E3550;  --bg-snacks:     #F8E8ED;  --mid-snacks:     #E0A0B4;
+
+  /* Status */
+  --ok:     #3D6B28;  --ok-bg:  #EDF5E6;  --ok-mid: #AACF88;
+  --low:    #B56A0A;  --low-bg: #FDF4E0;  --low-mid:#F0C870;
+  --out:    #A82A1E;  --out-bg: #FAEBE8;  --out-mid:#E09890;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  background: #2C1A0E;
+  background-image: radial-gradient(ellipse at 80% 50%, #5C2E10 0%, #2C1A0E 65%);
+  padding: 0 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 76px;
+  gap: 1.5rem;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-logo {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: #F5C88A;
+  flex-shrink: 0;
+}
+
+.header-text h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #FDF6EE;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.header-text p {
+  font-size: 10.5px;
+  color: rgba(255,255,255,0.3);
+  margin-top: 3px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.header-nav {
+  display: flex;
+  gap: 4px;
+  background: rgba(0,0,0,0.25);
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.nav-btn svg { width: 14px; height: 14px; stroke: currentColor; flex-shrink: 0; }
+.nav-btn:hover { color: rgba(255,255,255,0.7); }
+.nav-btn.active {
+  background: rgba(255,255,255,0.1);
+  color: #FDF6EE;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+/* ── MAIN ── */
+main { max-width: 1060px; margin: 0 auto; padding: 2.5rem 2rem 5rem; }
+
+.panel { display: none; }
+.panel.active { display: block; animation: fadeUp 0.22s ease both; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 2.25rem;
+}
+
+.filter-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px 6px 9px;
+  border-radius: 100px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink3);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.13s;
+  white-space: nowrap;
+}
+
+.filter-pill svg { width: 13px; height: 13px; stroke: currentColor; flex-shrink: 0; opacity: 0.6; transition: opacity 0.13s; }
+.filter-pill:hover { border-color: var(--border2); color: var(--ink2); }
+.filter-pill:hover svg { opacity: 1; }
+.filter-pill.active { border-color: currentColor; font-weight: 600; }
+.filter-pill.active svg { opacity: 1; }
+
+/* ── MEAL SECTIONS ── */
+.meal-section { margin-bottom: 2.5rem; }
+
+.meal-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+
+.meal-icon-wrap {
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.meal-icon-wrap svg { width: 16px; height: 16px; stroke: currentColor; }
+
+.meal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.meal-chip {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  letter-spacing: 0.02em;
+}
+
+.meal-line { flex: 1; height: 1px; background: var(--border); }
+
+/* ── DISH GRID ── */
+.dish-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 9px;
+}
+
+.dish-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 14px 13px 17px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.dish-card::before {
+  content:'';
+  position:absolute; left:0; top:0; bottom:0;
+  width:4px;
+  border-radius:14px 0 0 14px;
+  transition: width 0.18s;
+}
+
+.dish-card:hover { transform:translateY(-2px); box-shadow:0 5px 18px rgba(44,26,14,0.08); border-color:var(--border2); }
+.dish-card.open  { border-color:var(--border2); box-shadow:0 4px 14px rgba(44,26,14,0.1); }
+.dish-card:hover::before, .dish-card.open::before { width:5px; }
+
+.dish-name { font-size:13px; font-weight:600; color:var(--ink); line-height:1.4; padding-right:18px; }
+
+.dish-badges { margin-top:6px; display:flex; gap:5px; flex-wrap:wrap; }
+
+.who-badge {
+  font-size:10px; font-weight:600;
+  padding:2px 8px; border-radius:100px;
+  display:flex; align-items:center; gap:4px;
+}
+.who-badge svg { width:10px; height:10px; stroke:currentColor; }
+.who-cook   { background:#F2EDE6; color:#7A4E18; }
+.who-self   { background:#EAF0F8; color:#2A4878; }
+.who-either { background:#F5EBF0; color:#7A2848; }
+
+.dish-notes {
+  display:none;
+  margin-top:9px; padding-top:9px;
+  border-top:1px solid var(--border);
+  font-size:12px; color:var(--ink2); line-height:1.6;
+}
+.dish-card.open .dish-notes { display:block; }
+
+.dish-del {
+  position:absolute; top:9px; right:9px;
+  background:none; border:none; cursor:pointer;
+  color:var(--border2); padding:2px;
+  opacity:0; transition:all 0.1s;
+  display:flex; align-items:center;
+}
+.dish-del svg { width:13px; height:13px; stroke:currentColor; }
+.dish-card:hover .dish-del { opacity:1; }
+.dish-del:hover { color:var(--out); }
+
+/* ── PANTRY STATS ── */
+.stats-row {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-bottom:1.5rem;
+}
+
+.stat-card {
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:14px;
+  padding:15px 18px;
+  position:relative; overflow:hidden;
+}
+
+.stat-card-accent {
+  position:absolute; bottom:0; left:0; right:0;
+  height:3px; border-radius:0 0 14px 14px;
+}
+
+.stat-icon { color:var(--ink4); margin-bottom:6px; display:flex; }
+.stat-icon svg { width:18px; height:18px; stroke:currentColor; }
+.stat-label { font-size:11px; color:var(--ink3); font-weight:500; letter-spacing:0.04em; text-transform:uppercase; }
+.stat-val { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; line-height:1.1; margin-top:2px; }
+
+/* ── RESTOCK BANNER ── */
+.restock-banner {
+  background:var(--low-bg);
+  border:1.5px solid var(--low-mid);
+  border-radius:12px;
+  padding:13px 16px;
+  margin-bottom:1.75rem;
+  display:flex; gap:11px; align-items:flex-start;
+}
+
+.restock-icon { color:var(--low); margin-top:1px; display:flex; flex-shrink:0; }
+.restock-icon svg { width:18px; height:18px; stroke:currentColor; }
+.restock-title { font-size:11.5px; font-weight:700; color:var(--low); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+.restock-items { font-size:13px; color:var(--ink2); line-height:1.8; }
+
+/* ── PANTRY LEGEND ── */
+.pantry-legend { display:flex; gap:18px; margin-bottom:1.25rem; font-size:12px; color:var(--ink3); font-weight:500; }
+.leg { display:flex; align-items:center; gap:6px; }
+.leg-pip { width:9px; height:9px; border-radius:50%; }
+
+/* ── PANTRY ITEMS ── */
+.pcat-heading {
+  font-size:10px; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.1em;
+  color:var(--ink4); margin:1.5rem 0 0.6rem;
+  display:flex; align-items:center; gap:6px;
+}
+.pcat-heading svg { width:12px; height:12px; stroke:currentColor; }
+
+.spice-divider {
+  display:flex; align-items:center; gap:14px;
+  margin:2rem 0 1rem;
+}
+.spice-line { flex:1; height:1px; background:var(--border); }
+.spice-label {
+  font-family:'Playfair Display',serif;
+  font-size:0.95rem; font-weight:500; font-style:italic;
+  color:var(--ink2); white-space:nowrap;
+  display:flex; align-items:center; gap:7px;
+}
+.spice-label svg { width:15px; height:15px; stroke:currentColor; color:var(--ink3); }
+
+.item-row {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 13px;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:9px;
+  margin-bottom:5px;
+  transition:all 0.12s;
+}
+.item-row:hover { border-color:var(--border2); }
+
+.status-pip { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.pip-ok  { background:var(--ok); }
+.pip-low { background:var(--low); }
+.pip-out { background:var(--out); }
+
+.item-name { flex:1; font-size:13px; color:var(--ink); }
+
+.status-toggle {
+  font-size:10.5px; font-weight:700;
+  padding:3px 11px; border-radius:100px;
+  border:1.5px solid transparent; cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all 0.12s; letter-spacing:0.02em;
+}
+.toggle-ok  { background:var(--ok-bg);  color:var(--ok);  border-color:var(--ok-mid); }
+.toggle-low { background:var(--low-bg); color:var(--low); border-color:var(--low-mid); }
+.toggle-out { background:var(--out-bg); color:var(--out); border-color:var(--out-mid); }
+.status-toggle:hover { filter:brightness(0.93); }
+
+.item-del {
+  background:none; border:none; color:var(--border2);
+  font-size:14px; cursor:pointer; padding:2px;
+  display:flex; transition:color 0.1s;
+}
+.item-del svg { width:13px; height:13px; stroke:currentColor; }
+.item-del:hover { color:var(--out); }
+
+/* ── ADD SECTION ── */
+.add-section {
+  margin-top:2.5rem;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:16px;
+  padding:1.5rem;
+}
+
+.add-section-title {
+  font-size:10.5px; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.08em;
+  color:var(--ink3); margin-bottom:1rem;
+  display:flex; align-items:center; gap:8px;
+}
+.add-section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+.add-section-title svg { width:13px; height:13px; stroke:currentColor; }
+
+.add-row { display:flex; gap:8px; flex-wrap:wrap; }
+
+.add-row input, .add-row select {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px; font-weight:400;
+  padding:9px 13px;
+  border:1.5px solid var(--border);
+  border-radius:9px;
+  background:var(--bg);
+  color:var(--ink);
+  outline:none;
+  transition:border-color 0.12s;
+}
+.add-row input:focus, .add-row select:focus { border-color:var(--border2); background:#fff; }
+.add-row input { flex:1; min-width:140px; }
+.add-row select { min-width:135px; }
+
+.add-btn {
+  display:flex; align-items:center; gap:6px;
+  padding:9px 18px;
+  background:var(--ink);
+  color:var(--bg);
+  border:none; border-radius:9px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px; font-weight:600;
+  cursor:pointer; white-space:nowrap;
+  transition:all 0.14s; letter-spacing:0.01em;
+}
+.add-btn svg { width:14px; height:14px; stroke:currentColor; }
+.add-btn:hover { background:#4A2E1A; transform:translateY(-1px); }
+.add-btn:active { transform:translateY(0); }
+
+@media (max-width:600px) {
+  header { flex-direction:column; align-items:flex-start; padding:1.25rem; gap:1rem; min-height:auto; }
+  .stats-row { grid-template-columns:repeat(2,1fr); }
+  .dish-grid { grid-template-columns:1fr 1fr; }
+  main { padding:1.5rem 1rem 4rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="header-logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+    </div>
+    <div class="header-text">
+      <h1>Mishri &amp; Pranay's Kitchen</h1>
+      <p>Pantry · Menu · Zero decision fatigue</p>
+    </div>
+  </div>
+  <div class="header-nav">
+    <button class="nav-btn active" onclick="switchTab('menu')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      House Menu
+    </button>
+    <button class="nav-btn" onclick="switchTab('pantry')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Pantry
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- MENU PANEL -->
+  <div id="menu" class="panel active">
+    <div class="filter-bar" id="meal-filters"></div>
+    <div id="menu-body"></div>
+    <div class="add-section">
+      <div class="add-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Add a dish
+      </div>
+      <div class="add-row">
+        <input type="text" id="new-dish-name" placeholder="Dish name" />
+        <select id="new-dish-meal">
+          <option value="Breakfast">Breakfast</option>
+          <option value="Breakfast special">Breakfast special</option>
+          <option value="Lunch — protein">Lunch — protein</option>
+          <option value="Lunch — veggie side">Lunch — veggie side</option>
+          <option value="Lunch — whole meal">Lunch — whole meal</option>
+          <option value="Salads">Salads</option>
+          <option value="Dinner">Dinner</option>
+          <option value="Snacks">Snacks</option>
+        </select>
+        <select id="new-dish-who">
+          <option value="cook">Cook makes</option>
+          <option value="self">I make</option>
+          <option value="either">Either</option>
+        </select>
+        <input type="text" id="new-dish-notes" placeholder="Notes (optional)" />
+        <button class="add-btn" onclick="addDish()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTRY PANEL -->
+  <div id="pantry" class="panel">
+    <div class="stats-row" id="summary-bar"></div>
+    <div id="restock-alert"></div>
+    <div class="pantry-legend">
+      <div class="leg"><span class="leg-pip" style="background:var(--ok)"></span> Stocked</div>
+      <div class="leg"><span class="leg-pip" style="background:var(--low)"></span> Running low</div>
+      <div class="leg"><span class="leg-pip" style="background:var(--out)"></span> Out of stock</div>
+    </div>
+    <div id="pantry-sections"></div>
+    <div class="add-section">
+      <div class="add-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Add a pantry item
+      </div>
+      <div class="add-row">
+        <input type="text" id="new-item-name" placeholder="Item name" />
+        <select id="new-item-cat">
+          <option value="Grains & pulses">Grains & pulses</option>
+          <option value="Oils & condiments">Oils & condiments</option>
+          <option value="Dairy & eggs">Dairy & eggs</option>
+          <option value="Vegetables & produce">Vegetables & produce</option>
+          <option value="Masalas & spice mixes">Masalas & spice mixes</option>
+          <option value="Whole spices">Whole spices</option>
+          <option value="Ground spices">Ground spices</option>
+          <option value="Snacks & dry goods">Snacks & dry goods</option>
+          <option value="Frozen">Frozen</option>
+        </select>
+        <select id="new-item-status">
+          <option value="ok">Stocked</option>
+          <option value="low">Low</option>
+          <option value="out">Out</option>
+        </select>
+        <button class="add-btn" onclick="addPantryItem()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const PANTRY_KEY = 'hfs_pantry_v3';
+const MENU_KEY   = 'hfs_menu_v3';
+
+const MEAL_TYPES = ['Breakfast','Breakfast special','Lunch — protein','Lunch — veggie side','Lunch — whole meal','Salads','Dinner','Snacks'];
+
+// SVG icon strings (stroke icons, no fill)
+const ICONS = {
+  sun:    `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+  star:   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  flame:  `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 01-7 7 7 7 0 01-7-7c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/></svg>`,
+  leaf:   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8C8 10 5.9 16.17 3.82 19.34a1 1 0 00.86 1.52h9.86a1 1 0 001-1L15 16c0-4 2-6 2-8z"/></svg>`,
+  bowl:   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a9 9 0 009-9H3a9 9 0 009 9z"/><path d="M3 13h18"/><path d="M12 2v4"/><path d="M8 3l2 2"/><path d="M16 3l-2 2"/></svg>`,
+  salad:  `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22a10 10 0 0020 0H2z"/><path d="M12 22V12"/><path d="M12 12c0-4 2.5-6 5-8"/><path d="M12 12c0-4-2.5-6-5-8"/></svg>`,
+  moon:   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`,
+  cookie: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 100-20 10 10 0 000 20z"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>`,
+  chef:   `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 017.41 6a5.11 5.11 0 0111.18 0A4 4 0 0118 13.87V21H6z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>`,
+  user:   `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  users:  `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>`,
+  x:      `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  alert:  `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  package:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+  check:  `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  tag:    `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`,
+  spice:  `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 00-5 5c0 5 5 13 5 13s5-8 5-13a5 5 0 00-5-5z"/><circle cx="12" cy="7" r="2"/></svg>`,
+};
+
+const MEAL_META = {
+  'Breakfast':           { color:'#C0501E', bg:'#FDF0E8', icon: ICONS.sun   },
+  'Breakfast special':   { color:'#B5780A', bg:'#FDF5E0', icon: ICONS.star  },
+  'Lunch — protein':     { color:'#8B3A2A', bg:'#FAEAE6', icon: ICONS.flame },
+  'Lunch — veggie side': { color:'#5A7A1A', bg:'#F2F7E6', icon: ICONS.leaf  },
+  'Lunch — whole meal':  { color:'#7A4E18', bg:'#F7EDE0', icon: ICONS.bowl  },
+  'Salads':              { color:'#2E6B50', bg:'#E6F2EC', icon: ICONS.salad },
+  'Dinner':              { color:'#5A3880', bg:'#EFE8F8', icon: ICONS.moon  },
+  'Snacks':              { color:'#9E3550', bg:'#F8E8ED', icon: ICONS.cookie},
+};
+
+const WHO_ICONS = { cook: ICONS.chef, self: ICONS.user, either: ICONS.users };
+
+const defaultMenu = [
+  {id:1,  name:'Cheese toast',                   meal:'Breakfast',           who:'either', notes:''},
+  {id:2,  name:'Poha',                           meal:'Breakfast',           who:'cook',   notes:'Add lemon and peanuts.'},
+  {id:3,  name:'Sprouts usal',                   meal:'Breakfast',           who:'cook',   notes:'High protein. Can be prepped in advance.'},
+  {id:4,  name:'Spinach, corn & cheese cutlets', meal:'Breakfast',           who:'cook',   notes:'Batch cook and freeze. Reheat when needed.'},
+  {id:5,  name:'Corn toast',                     meal:'Breakfast special',   who:'either', notes:''},
+  {id:6,  name:'Tamatar toast',                  meal:'Breakfast special',   who:'either', notes:''},
+  {id:7,  name:'Aloo paratha',                   meal:'Breakfast special',   who:'cook',   notes:'Pairs with curd or pickle.'},
+  {id:8,  name:'Vada pav',                       meal:'Breakfast special',   who:'cook',   notes:'Cook preps vadas. Assemble fresh.'},
+  {id:9,  name:'Baked beans on toast',           meal:'Breakfast special',   who:'either', notes:''},
+  {id:10, name:'Rajma',                          meal:'Lunch — protein',     who:'cook',   notes:'Soak overnight. Serve with rice.'},
+  {id:11, name:'Chole',                          meal:'Lunch — protein',     who:'cook',   notes:'Soak overnight. Serve with rice or roti.'},
+  {id:12, name:'Yellow dal',                     meal:'Lunch — protein',     who:'cook',   notes:'Choose tempering: jeera, garlic, or mustard + curry leaf.'},
+  {id:13, name:'Palak paneer',                   meal:'Lunch — protein',     who:'cook',   notes:'Blanch spinach in advance. High protein.'},
+  {id:14, name:'Baingan bhaja',                  meal:'Lunch — veggie side', who:'cook',   notes:'Simple shallow fry. No masala needed.'},
+  {id:15, name:'Baingan bharta',                 meal:'Lunch — veggie side', who:'cook',   notes:'Roast baingan on direct flame for smokiness.'},
+  {id:16, name:'Bhindi',                         meal:'Lunch — veggie side', who:'cook',   notes:'Dry fry, no water. Keeps crisp.'},
+  {id:17, name:'Local seasonal vegetable',       meal:'Lunch — veggie side', who:'cook',   notes:'Simple tempering — mustard, jeera, turmeric. Whatever is in season.'},
+  {id:18, name:'Vegetable raita',                meal:'Lunch — veggie side', who:'either', notes:'Grated cucumber, carrot or boondi.'},
+  {id:19, name:'Soya pulao + raita',             meal:'Lunch — whole meal',  who:'cook',   notes:'One-pot. High protein.'},
+  {id:20, name:'Khichdi + raita',                meal:'Lunch — whole meal',  who:'cook',   notes:'Comfort meal. Good on rest days.'},
+  {id:21, name:'Indian chaat salad',             meal:'Salads',              who:'either', notes:'Chickpeas, veggies, chaat masala, lemon.'},
+  {id:22, name:'Beetroot + arugula salad',       meal:'Salads',              who:'self',   notes:'Roast or raw beet. Add feta or walnuts optionally.'},
+  {id:23, name:'Watermelon feta salad',          meal:'Salads',              who:'self',   notes:'Seasonal. Mint + olive oil dressing.'},
+  {id:24, name:'Thai curry + rice',              meal:'Dinner',              who:'cook',   notes:'Store-bought paste. Add tofu or veggies. Coconut milk base.'},
+  {id:25, name:'Cheesy ramen',                   meal:'Dinner',              who:'either', notes:'Quick. Add egg and whatever veg is available.'},
+  {id:26, name:'Tomato orzo',                    meal:'Dinner',              who:'either', notes:'One-pan. Add parmesan to finish.'},
+  {id:27, name:'Broccoli cheddar soup',          meal:'Dinner',              who:'cook',   notes:'Blend smooth or chunky. Serve with toast.'},
+  {id:28, name:'Mushroom & soy tacos + mango salsa', meal:'Dinner',         who:'cook',   notes:'Cook makes filling and salsa. Assemble at table.'},
+  {id:29, name:'Homemade granola',               meal:'Snacks',              who:'cook',   notes:'Batch bake. Store in airtight jar. Good for 2 weeks.'},
+  {id:30, name:'Bhel',                           meal:'Snacks',              who:'either', notes:'Keep dry ingredients stocked. Assemble fresh.'},
+  {id:31, name:'Channa chor garam',              meal:'Snacks',              who:'either', notes:'Quick toss with onion, lemon, masala.'},
+];
+
+const defaultPantry = [
+  {id:1,  name:'Basmati rice',             cat:'Grains & pulses',       status:'ok'},
+  {id:2,  name:'Toor dal',                 cat:'Grains & pulses',       status:'ok'},
+  {id:3,  name:'Chana dal',                cat:'Grains & pulses',       status:'ok'},
+  {id:4,  name:'Moong dal',                cat:'Grains & pulses',       status:'ok'},
+  {id:5,  name:'Rolled oats',              cat:'Grains & pulses',       status:'ok'},
+  {id:6,  name:'Whole wheat atta',         cat:'Grains & pulses',       status:'ok'},
+  {id:7,  name:'Soya chunks',              cat:'Grains & pulses',       status:'ok'},
+  {id:8,  name:'Orzo',                     cat:'Grains & pulses',       status:'ok'},
+  {id:9,  name:'Ramen noodles',            cat:'Grains & pulses',       status:'ok'},
+  {id:10, name:'Olive oil',                cat:'Oils & condiments',     status:'ok'},
+  {id:11, name:'Coconut oil',              cat:'Oils & condiments',     status:'ok'},
+  {id:12, name:'Ghee',                     cat:'Oils & condiments',     status:'ok'},
+  {id:13, name:'Soy sauce',                cat:'Oils & condiments',     status:'ok'},
+  {id:14, name:'Thai curry paste',         cat:'Oils & condiments',     status:'ok'},
+  {id:15, name:'Coconut milk (canned)',    cat:'Oils & condiments',     status:'ok'},
+  {id:16, name:'Baked beans (canned)',     cat:'Oils & condiments',     status:'ok'},
+  {id:17, name:'Eggs',                     cat:'Dairy & eggs',          status:'ok'},
+  {id:18, name:'Milk',                     cat:'Dairy & eggs',          status:'ok'},
+  {id:19, name:'Curd / yoghurt',           cat:'Dairy & eggs',          status:'ok'},
+  {id:20, name:'Paneer',                   cat:'Dairy & eggs',          status:'ok'},
+  {id:21, name:'Cheddar / cheese slices',  cat:'Dairy & eggs',          status:'ok'},
+  {id:22, name:'Feta',                     cat:'Dairy & eggs',          status:'ok'},
+  {id:23, name:'Parmesan',                 cat:'Dairy & eggs',          status:'ok'},
+  {id:24, name:'Ginger',                   cat:'Vegetables & produce',  status:'ok'},
+  {id:25, name:'Garlic',                   cat:'Vegetables & produce',  status:'ok'},
+  {id:26, name:'Onions',                   cat:'Vegetables & produce',  status:'ok'},
+  {id:27, name:'Tomatoes',                 cat:'Vegetables & produce',  status:'ok'},
+  {id:28, name:'Spinach',                  cat:'Vegetables & produce',  status:'ok'},
+  {id:29, name:'Broccoli',                 cat:'Vegetables & produce',  status:'ok'},
+  {id:30, name:'Mushrooms',                cat:'Vegetables & produce',  status:'ok'},
+  {id:31, name:'Corn (frozen / canned)',   cat:'Vegetables & produce',  status:'ok'},
+  {id:32, name:'Beetroot',                 cat:'Vegetables & produce',  status:'ok'},
+  {id:33, name:'Arugula / rocket',         cat:'Vegetables & produce',  status:'ok'},
+  {id:34, name:'Pav bhaji masala',         cat:'Masalas & spice mixes', status:'ok'},
+  {id:35, name:'Chole masala',             cat:'Masalas & spice mixes', status:'ok'},
+  {id:36, name:'Garam masala',             cat:'Masalas & spice mixes', status:'ok'},
+  {id:37, name:'Sambhar powder',           cat:'Masalas & spice mixes', status:'ok'},
+  {id:38, name:'Chaat masala',             cat:'Masalas & spice mixes', status:'ok'},
+  {id:39, name:'Kitchen king masala',      cat:'Masalas & spice mixes', status:'ok'},
+  {id:40, name:'Cumin seeds (jeera)',      cat:'Whole spices',          status:'ok'},
+  {id:41, name:'Mustard seeds',            cat:'Whole spices',          status:'ok'},
+  {id:42, name:'Cardamom',                 cat:'Whole spices',          status:'ok'},
+  {id:43, name:'Cinnamon sticks',          cat:'Whole spices',          status:'ok'},
+  {id:44, name:'Bay leaves',              cat:'Whole spices',          status:'ok'},
+  {id:45, name:'Curry leaves',             cat:'Whole spices',          status:'ok'},
+  {id:46, name:'Turmeric powder',          cat:'Ground spices',         status:'ok'},
+  {id:47, name:'Red chilli powder',        cat:'Ground spices',         status:'ok'},
+  {id:48, name:'Coriander powder',         cat:'Ground spices',         status:'ok'},
+  {id:49, name:'Cumin powder',             cat:'Ground spices',         status:'ok'},
+  {id:50, name:'Amchur (dry mango)',       cat:'Ground spices',         status:'ok'},
+  {id:51, name:'Muri / puffed rice',       cat:'Snacks & dry goods',    status:'ok'},
+  {id:52, name:'Sev',                      cat:'Snacks & dry goods',    status:'ok'},
+  {id:53, name:'Channa chor garam',        cat:'Snacks & dry goods',    status:'ok'},
+  {id:54, name:'Oats / granola base',      cat:'Snacks & dry goods',    status:'ok'},
+  {id:55, name:'Honey',                    cat:'Snacks & dry goods',    status:'ok'},
+  {id:56, name:'Mixed nuts & seeds',       cat:'Snacks & dry goods',    status:'ok'},
+];
+
+let pantryItems = [], menuItems = [], menuFilter = 'All';
+
+function loadData() {
+  try { const p = localStorage.getItem(PANTRY_KEY); pantryItems = p ? JSON.parse(p) : JSON.parse(JSON.stringify(defaultPantry)); } catch(e) { pantryItems = JSON.parse(JSON.stringify(defaultPantry)); }
+  try { const m = localStorage.getItem(MENU_KEY);   menuItems   = m ? JSON.parse(m) : JSON.parse(JSON.stringify(defaultMenu));   } catch(e) { menuItems   = JSON.parse(JSON.stringify(defaultMenu)); }
+}
+
+function saveData() {
+  try { localStorage.setItem(PANTRY_KEY, JSON.stringify(pantryItems)); } catch(e) {}
+  try { localStorage.setItem(MENU_KEY,   JSON.stringify(menuItems));   } catch(e) {}
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', ['menu','pantry'][i] === tab));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+}
+
+function setMenuFilter(f) { menuFilter = f; renderMenu(); }
+function toggleDish(id)   { const el = document.getElementById('mc-'+id); if(el) el.classList.toggle('open'); }
+function deleteDish(id)   { menuItems = menuItems.filter(i => i.id !== id); saveData(); renderMenu(); }
+function deletePantry(id) { pantryItems = pantryItems.filter(i => i.id !== id); saveData(); renderPantry(); }
+
+function cycleStatus(id) {
+  const it = pantryItems.find(i => i.id === id);
+  if(!it) return;
+  it.status = it.status==='ok' ? 'low' : it.status==='low' ? 'out' : 'ok';
+  saveData(); renderPantry();
+}
+
+function addDish() {
+  const name = document.getElementById('new-dish-name').value.trim();
+  if(!name) return;
+  menuItems.push({ id:Date.now(), name, meal:document.getElementById('new-dish-meal').value, who:document.getElementById('new-dish-who').value, notes:document.getElementById('new-dish-notes').value.trim() });
+  document.getElementById('new-dish-name').value = '';
+  document.getElementById('new-dish-notes').value = '';
+  saveData(); renderMenu();
+}
+
+function addPantryItem() {
+  const name = document.getElementById('new-item-name').value.trim();
+  if(!name) return;
+  pantryItems.push({ id:Date.now(), name, cat:document.getElementById('new-item-cat').value, status:document.getElementById('new-item-status').value });
+  document.getElementById('new-item-name').value = '';
+  saveData(); renderPantry();
+}
+
+const whoLabel = { cook:'Cook', self:'Me', either:'Either' };
+const whoCls   = { cook:'who-cook', self:'who-self', either:'who-either' };
+
+function renderMenu() {
+  const filters = ['All', ...MEAL_TYPES];
+  document.getElementById('meal-filters').innerHTML = filters.map(f => {
+    const m = MEAL_META[f];
+    const isActive = menuFilter === f;
+    const iconHtml = m ? m.icon : '';
+    const colorStyle = isActive && m ? `color:${m.color}; border-color:${m.color};` : '';
+    return `<button class="filter-pill ${isActive?'active':''}" data-meal="${f}" onclick="setMenuFilter('${f.replace(/'/g,"\\'")}')">
+      ${iconHtml}${f}
+    </button>`;
+  }).join('');
+
+  // Apply active colours via JS after render
+  document.querySelectorAll('.filter-pill.active').forEach(el => {
+    const meal = el.dataset.meal;
+    const m = MEAL_META[meal];
+    if(m) { el.style.color = m.color; el.style.borderColor = m.color; }
+  });
+
+  const toShow = menuFilter === 'All' ? MEAL_TYPES : [menuFilter];
+  let html = '';
+  toShow.forEach(meal => {
+    const dishes = menuItems.filter(d => d.meal === meal);
+    if(!dishes.length) return;
+    const m = MEAL_META[meal] || { color:'#7A4E18', bg:'#F7EDE0', icon:ICONS.bowl };
+    html += `<div class="meal-section">
+      <div class="meal-header">
+        <div class="meal-icon-wrap" style="background:${m.bg};color:${m.color}">${m.icon}</div>
+        <span class="meal-title" style="color:${m.color}">${meal}</span>
+        <span class="meal-chip" style="background:${m.bg};color:${m.color}">${dishes.length} dish${dishes.length!==1?'es':''}</span>
+        <span class="meal-line"></span>
+      </div>
+      <div class="dish-grid">`;
+    dishes.forEach(d => {
+      html += `<div class="dish-card" id="mc-${d.id}" onclick="toggleDish(${d.id})">
+        <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:${m.color};border-radius:14px 0 0 14px"></div>
+        <button class="dish-del" onclick="event.stopPropagation();deleteDish(${d.id})" title="Remove">${ICONS.x}</button>
+        <div class="dish-name">${d.name}</div>
+        <div class="dish-badges"><span class="who-badge ${whoCls[d.who]}">${WHO_ICONS[d.who]} ${whoLabel[d.who]}</span></div>
+        ${d.notes ? `<div class="dish-notes">${d.notes}</div>` : ''}
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  document.getElementById('menu-body').innerHTML = html || '<p style="color:var(--ink3);font-size:13px;padding:1rem 0">No dishes yet.</p>';
+}
+
+function renderPantry() {
+  const ok  = pantryItems.filter(i => i.status==='ok').length;
+  const low = pantryItems.filter(i => i.status==='low').length;
+  const out = pantryItems.filter(i => i.status==='out').length;
+
+  document.getElementById('summary-bar').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon">${ICONS.package}</div>
+      <div class="stat-label">Total</div>
+      <div class="stat-val">${pantryItems.length}</div>
+      <div class="stat-card-accent" style="background:var(--ink2)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color:var(--ok)">${ICONS.check}</div>
+      <div class="stat-label">Stocked</div>
+      <div class="stat-val" style="color:var(--ok)">${ok}</div>
+      <div class="stat-card-accent" style="background:var(--ok)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color:var(--low)">${ICONS.alert}</div>
+      <div class="stat-label">Running low</div>
+      <div class="stat-val" style="color:var(--low)">${low}</div>
+      <div class="stat-card-accent" style="background:var(--low)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color:var(--out)">${ICONS.x}</div>
+      <div class="stat-label">Out of stock</div>
+      <div class="stat-val" style="color:var(--out)">${out}</div>
+      <div class="stat-card-accent" style="background:var(--out)"></div>
+    </div>`;
+
+  const needRestock = pantryItems.filter(i => i.status !== 'ok');
+  document.getElementById('restock-alert').innerHTML = needRestock.length
+    ? `<div class="restock-banner">
+        <div class="restock-icon">${ICONS.alert}</div>
+        <div>
+          <div class="restock-title">Restock needed — ${needRestock.length} item${needRestock.length!==1?'s':''}</div>
+          <div class="restock-items">${needRestock.map(i=>`<strong>${i.name}</strong> <span style="opacity:0.55;font-size:11px">(${i.status})</span>`).join(' &nbsp;·&nbsp; ')}</div>
+        </div>
+      </div>` : '';
+
+  const spiceCats = ['Masalas & spice mixes','Whole spices','Ground spices'];
+  const allCats = [...new Set(pantryItems.map(i => i.cat))];
+  const regularCats = allCats.filter(c => !spiceCats.includes(c));
+  const activeSpiceCats = allCats.filter(c => spiceCats.includes(c));
+
+  let html = '';
+  const renderCat = c => {
+    const items = pantryItems.filter(i => i.cat === c);
+    if(!items.length) return;
+    html += `<div class="pcat-heading">${ICONS.tag} ${c}</div>`;
+    items.forEach(it => {
+      const sText = it.status==='ok'?'Stocked':it.status==='low'?'Low':'Out';
+      html += `<div class="item-row">
+        <span class="status-pip pip-${it.status}"></span>
+        <span class="item-name">${it.name}</span>
+        <button class="status-toggle toggle-${it.status}" onclick="cycleStatus(${it.id})">${sText}</button>
+        <button class="item-del" onclick="deletePantry(${it.id})" title="Remove">${ICONS.x}</button>
+      </div>`;
+    });
+  };
+
+  regularCats.forEach(renderCat);
+
+  if(activeSpiceCats.length) {
+    html += `<div class="spice-divider">
+      <span class="spice-line"></span>
+      <span class="spice-label">${ICONS.spice} Masalas &amp; Spices</span>
+      <span class="spice-line"></span>
+    </div>`;
+    activeSpiceCats.forEach(renderCat);
+  }
+  document.getElementById('pantry-sections').innerHTML = html;
+}
+
+loadData(); renderMenu(); renderPantry();
+</script>
+</body>
+</html>
